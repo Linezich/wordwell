@@ -1,0 +1,254 @@
+[
+  {
+    "id": "column.public.userWord.importance",
+    "label": "Add column \"importance\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "importance",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"importance\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "importance"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"importance\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"importance\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"importance\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "importance"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userWord.mnemonic",
+    "label": "Add column \"mnemonic\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mnemonic",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mnemonic\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "mnemonic"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mnemonic\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"mnemonic\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mnemonic\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "mnemonic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userWord.notes",
+    "label": "Add column \"notes\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notes",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "notes"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notes\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"notes\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "notes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userWord.selfReportedKnown",
+    "label": "Add column \"selfReportedKnown\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "selfReportedKnown",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"selfReportedKnown\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "selfReportedKnown"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"selfReportedKnown\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"selfReportedKnown\" bool"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"selfReportedKnown\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "selfReportedKnown"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userWord.usefulness",
+    "label": "Add column \"usefulness\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usefulness",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usefulness\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "usefulness"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"usefulness\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"usefulness\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usefulness\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "usefulness"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userWord.wantsToLearn",
+    "label": "Add column \"wantsToLearn\" to \"userWord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "wantsToLearn",
+        "table": "userWord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"wantsToLearn\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "wantsToLearn"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"wantsToLearn\"",
+        "sql": "ALTER TABLE \"public\".\"userWord\" ADD COLUMN \"wantsToLearn\" bool"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"wantsToLearn\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userWord",
+          "wantsToLearn"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,823 @@
+// ===============================
+// USER / AUTH
+// ===============================
+
+model User {
+  id String @id @default(uuid())
+
+  email        String @unique
+  passwordHash String
+  username     String @unique
+
+  // Content ownership
+  createdWords   Word[]
+  createdCourses Course[]
+
+  firstName String?
+  lastName  String?
+  avatarUrl String?
+  timeZone  String @default("UTC")
+
+  status String @default("ACTIVE")
+
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  // Authorization
+  roles UserRole[]
+
+  // Subscription
+  subscriptions Subscription[]
+
+  // Learning
+  enrollments    Enrollment[]
+  lessonProgress LessonProgress[]
+  courseMemberships CourseMember[]
+  courseRequests    CourseRequest[]
+  exerciseAttempts ExerciseAttempt[]
+  practiceEvents PracticeEvent[]
+  savedWords UserWord[]
+  wordReviewStates UserWordReviewState[]
+  dailyReviewSelections UserDailyReviewSelection[]
+
+  // Other
+  posts         Post[]
+  refreshTokens RefreshToken[]
+}
+
+model Role {
+  id String @id @default(uuid())
+
+  name        String  @unique
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model UserRole {
+  id String @id @default(uuid())
+
+  userId String
+  roleId String
+
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@unique([userId, roleId])
+}
+
+// Durable record of security-sensitive changes. Keep this separate from
+// request/application logs and do not store credentials or request payloads here.
+model SecurityAuditEvent {
+  id           String   @id @default(uuid())
+  actorUserId  String?
+  action       String
+  targetType   String
+  targetId     String
+  targetRoleId String?
+  outcome      String
+  requestId    String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action, createdAt])
+}
+
+model Permission {
+  id String @id @default(uuid())
+
+  name        String  @unique
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  id String @id @default(uuid())
+
+  roleId       String
+  permissionId String
+
+  createdAt DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+}
+
+// ===============================
+// SUBSCRIPTION
+// ===============================
+
+model Plan {
+  id String @id @default(uuid())
+
+  code          String  @unique
+  name          String
+  description   String?
+  price         Int     @default(0)
+  currency      String  @default("USD")
+  billingPeriod String  @default("NONE")
+  status        String  @default("ACTIVE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  subscriptions Subscription[]
+  features      PlanFeature[]
+  courseAccessRules CourseAccessRule[]
+}
+
+model Subscription {
+  id String @id @default(uuid())
+
+  userId String
+  planId String
+
+  status String @default("ACTIVE")
+
+  startsAt    DateTime  @default(now())
+  expiresAt   DateTime?
+  cancelledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  plan Plan @relation(fields: [planId], references: [id])
+}
+
+model Feature {
+  id String @id @default(uuid())
+
+  code        String  @unique
+  name        String
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  plans PlanFeature[]
+}
+
+model PlanFeature {
+  id String @id @default(uuid())
+
+  planId    String
+  featureId String
+
+  enabled    Boolean @default(true)
+  limitValue Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  plan    Plan    @relation(fields: [planId], references: [id])
+  feature Feature @relation(fields: [featureId], references: [id])
+
+  @@unique([planId, featureId])
+}
+
+// ===============================
+// VOCABULARY CONTENT
+// ===============================
+
+model Language {
+  id String @id @default(uuid())
+
+  code String @unique
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  words        Word[]
+  translations Translation[]
+}
+
+// ===============================
+// WORD CONTENT
+// ===============================
+
+model Word {
+  id String @id @default(uuid())
+
+  text         String
+  languageId   String
+  createdById  String?
+  level        String?
+  status       String  @default("DRAFT")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  language  Language @relation(fields: [languageId], references: [id])
+  createdBy User?    @relation(fields: [createdById], references: [id])
+
+  definitions  Definition[]
+  translations Translation[]
+  examples     ExampleSentence[]
+  media        WordMedia[]
+  categories   WordCategory[]
+  lessonWords  LessonWord[]
+  practiceEvents PracticeEvent[]
+  savedByUsers UserWord[]
+  reviewStates UserWordReviewState[]
+
+  @@index([text])
+  @@index([languageId])
+  @@index([createdById])
+}
+
+model Definition {
+  id String @id @default(uuid())
+
+  wordId       String
+  partOfSpeech String
+  meaning      String
+
+  createdAt DateTime @default(now())
+
+  word Word @relation(fields: [wordId], references: [id])
+
+  @@index([wordId])
+}
+
+model Translation {
+  id String @id @default(uuid())
+
+  wordId     String
+  languageId String
+  text       String
+
+  createdAt DateTime @default(now())
+
+  word     Word     @relation(fields: [wordId], references: [id])
+  language Language @relation(fields: [languageId], references: [id])
+
+  @@index([wordId])
+  @@index([languageId])
+}
+
+model ExampleSentence {
+  id String @id @default(uuid())
+
+  wordId      String
+  sentence    String
+  translation String?
+
+  createdAt DateTime @default(now())
+
+  word Word @relation(fields: [wordId], references: [id])
+
+  @@index([wordId])
+}
+
+model WordMedia {
+  id String @id @default(uuid())
+
+  wordId String
+  type   String
+  url    String?
+
+  createdAt DateTime @default(now())
+
+  word Word @relation(fields: [wordId], references: [id])
+
+  @@index([wordId])
+}
+
+// ===============================
+// CATEGORIES
+// ===============================
+
+model Category {
+  id String @id @default(uuid())
+
+  name String @unique
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  words WordCategory[]
+}
+
+model WordCategory {
+  id String @id @default(uuid())
+
+  wordId     String
+  categoryId String
+
+  word     Word     @relation(fields: [wordId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([wordId, categoryId])
+  @@index([wordId])
+  @@index([categoryId])
+}
+
+// ===============================
+// COURSES / LEARNING
+// ===============================
+
+model Course {
+  id String @id @default(uuid())
+
+  title       String
+  description String?
+  level       String?
+  status      String  @default("DRAFT")
+  visibility  String  @default("PUBLIC")
+
+  createdById String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  modules     CourseModule[]
+  enrollments Enrollment[]
+  members     CourseMember[]
+  requests    CourseRequest[]
+  accessRule  CourseAccessRule?
+
+  @@index([createdById])
+  @@index([status])
+}
+
+model CourseAccessRule {
+  id        String   @id @default(uuid())
+  courseId  String   @unique
+  type      String   @default("FREE")
+  planId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id])
+  plan   Plan?  @relation(fields: [planId], references: [id])
+
+  @@index([courseId])
+  @@index([planId])
+}
+
+model CourseMember {
+  id String @id @default(uuid())
+
+  courseId String
+  userId   String
+  role     String @default("EDITOR")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([courseId, userId])
+  @@index([userId])
+}
+
+model CourseRequest {
+  id String @id @default(uuid())
+
+  courseId     String
+  requestedById String
+  requestedRole String
+  status        String @default("PENDING")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  course      Course @relation(fields: [courseId], references: [id])
+  requestedBy User   @relation(fields: [requestedById], references: [id])
+
+  @@index([courseId, status])
+  @@index([requestedById])
+}
+
+model CourseModule {
+  id String @id @default(uuid())
+
+  courseId    String
+  title       String
+  status      String  @default("DRAFT")
+  description String?
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  lessons Lesson[]
+
+  @@index([courseId])
+  @@unique([courseId, order])
+}
+
+model Lesson {
+  id String @id @default(uuid())
+
+  moduleId    String
+  title       String
+  vocabulary  LessonWord[]
+  contents    LessonContent[]
+  media       LessonMedia[]
+  blocks      LessonBlock[]
+  exercises   Exercise[]
+  exerciseAssignments LessonExercise[]
+  exerciseAttempts ExerciseAttempt[]
+
+  description String?
+  order       Int     @default(0)
+  status      String  @default("DRAFT")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  module CourseModule @relation(fields: [moduleId], references: [id])
+
+  progress LessonProgress[]
+
+  @@index([moduleId])
+  @@unique([moduleId, order])
+}
+
+model LessonContent {
+  id String @id @default(uuid())
+
+  lessonId String
+  type     String
+  content  String
+  order    Int    @default(0)
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@index([lessonId, order])
+}
+
+model LessonMedia {
+  id String @id @default(uuid())
+
+  lessonId String
+  type     String
+  url      String
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@index([lessonId])
+}
+
+model LessonBlock {
+  id String @id @default(uuid())
+
+  lessonId String
+  type     String
+  content  String
+  order    Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([lessonId, order])
+  @@index([lessonId])
+}
+
+model Exercise {
+  id String @id @default(uuid())
+
+  lessonId String?
+  title    String @default("Untitled exercise")
+  description String?
+  type     String
+  data     Json
+  typeId   String?
+  difficulty String @default("BEGINNER")
+  status   String @default("DRAFT")
+  order    Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  lesson Lesson? @relation(fields: [lessonId], references: [id])
+  exerciseType ExerciseType? @relation(fields: [typeId], references: [id])
+  questions ExerciseQuestion[]
+  attempts ExerciseAttempt[]
+  lessonAssignments LessonExercise[]
+
+  @@index([lessonId])
+  @@index([typeId])
+}
+
+model ExerciseType {
+  id String @id @default(uuid())
+
+  code String @unique
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  exercises Exercise[]
+}
+
+model LessonExercise {
+  id String @id @default(uuid())
+
+  lessonId   String
+  exerciseId String
+  order      Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  lesson   Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, exerciseId])
+  @@unique([lessonId, order])
+  @@index([exerciseId])
+}
+
+model ExerciseQuestion {
+  id String @id @default(uuid())
+
+  exerciseId    String
+  prompt        String
+  questionType  String @default("MULTIPLE_CHOICE")
+  answerConfig  Json @map("metadata")
+  correctAnswer Json
+  order         Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  answers  ExerciseAttemptAnswer[]
+
+  @@unique([exerciseId, order])
+  @@index([exerciseId])
+}
+
+model ExerciseAttempt {
+  id String @id @default(uuid())
+
+  userId     String
+  exerciseId String
+  // Retained as the context from which a reusable exercise was started.
+  lessonId   String
+  // Existing attempt workflow: IN_PROGRESS -> COMPLETED, or ABANDONED.
+  status     String @default("IN_PROGRESS")
+  score      Int?
+  correctAnswers Int @default(0)
+  totalQuestions  Int @default(0)
+
+  startedAt   DateTime @default(now())
+  // Submission and evaluation complete together in the current workflow.
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  lesson   Lesson   @relation(fields: [lessonId], references: [id])
+  answers  ExerciseAttemptAnswer[]
+
+  @@index([userId, startedAt])
+  @@index([exerciseId, startedAt])
+  @@index([exerciseId, status])
+  @@index([lessonId, userId])
+}
+
+model ExerciseAttemptAnswer {
+  id String @id @default(uuid())
+
+  attemptId  String
+  questionId String
+  answer     Json
+  isCorrect  Boolean?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  attempt  ExerciseAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question ExerciseQuestion @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, questionId])
+  @@index([questionId, isCorrect])
+}
+
+model LessonWord {
+  id String @id @default(uuid())
+
+  lessonId String
+  wordId   String
+  order    Int    @default(0)
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+  word   Word   @relation(fields: [wordId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([lessonId, wordId])
+  @@index([lessonId])
+  @@index([lessonId, order])
+  @@index([wordId])
+}
+
+model Enrollment {
+  id String @id @default(uuid())
+
+  userId   String
+  courseId String
+  status   String @default("ACTIVE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id String @id @default(uuid())
+
+  userId   String
+  lessonId String
+
+  progress    Int      @default(0)
+  completed   Boolean  @default(false)
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+// ===============================
+// INDEPENDENT VOCABULARY PRACTICE
+// ===============================
+
+model PracticeEvent {
+  id             String   @id @default(uuid())
+  userId         String
+  wordId         String
+  // Null remains valid for events recorded before request idempotency was added.
+  idempotencyKey String?
+  activityType   String
+  payloadVersion Int      @default(1)
+  result         Json
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  word Word @relation(fields: [wordId], references: [id])
+  reviewApplication PracticeEventReviewApplication?
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([userId, wordId, createdAt])
+  @@index([wordId, createdAt])
+}
+
+// A user's personal vocabulary inventory. Removing this association never deletes
+// the shared word or its practice history.
+model UserWord {
+  id                  String   @id @default(uuid())
+  userId              String
+  wordId              String
+  importance          Int?
+  usefulness          Int?
+  wantsToLearn        Boolean?
+  selfReportedKnown   Boolean?
+  notes               String?
+  mnemonic            String?
+  removedAt           DateTime?
+  createdAt           DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId, createdAt])
+  @@index([wordId])
+}
+
+// One current scheduling state per user's vocabulary word. The practice event
+// log remains the permanent history; this row is only the current summary.
+model UserWordReviewState {
+  id                String   @id @default(uuid())
+  userId            String
+  wordId            String
+  phase             String   @default("NEW")
+  nextReviewDate    Date?
+  nextRetryAt       Timestamptz?
+  pausedAt          Timestamptz?
+  intervalDays      Int?
+  qualifyingResults Json     @default("[]")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId, phase, nextReviewDate])
+  @@index([userId, phase, nextRetryAt])
+}
+
+// The learner's stable optional new-word set for a local calendar day.
+model UserDailyReviewSelection {
+  id              String   @id @default(uuid())
+  userId          String
+  // UTC day key gives a stable uniqueness boundary even if the learner changes time zones.
+  dayKey          String?
+  localDate       Date
+  timeZone        String
+  policyVersion   Int      @default(1)
+  selectedWordIds Json     @default("[]")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKey])
+  @@index([userId, localDate])
+}
+
+// Unique per PracticeEvent so duplicate API submissions cannot apply the same
+// RECALL outcome to UserWordReviewState more than once.
+model PracticeEventReviewApplication {
+  id             String   @id @default(uuid())
+  practiceEventId String  @unique
+  appliedAt      DateTime @default(now())
+
+  practiceEvent PracticeEvent @relation(fields: [practiceEventId], references: [id], onDelete: Cascade)
+}
+
+// ===============================
+// POSTS
+// ===============================
+
+model Post {
+  id String @id @default(uuid())
+
+  title   String
+  content String?
+
+  authorId String
+
+  author User @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+// ===============================
+// REFRESH TOKENS
+// ===============================
+
+model RefreshToken {
+  id String @id @default(uuid())
+
+  userId    String
+  tokenHash String @unique
+
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastUsedAt DateTime?
+
+  replacedByTokenId String?
+
+  userAgent String?
+  ipAddress String?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}

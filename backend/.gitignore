@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env*
+!.env.example
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+/.alchemy
+/.prisma-composer
+src.zip
+.agents/
+.claude/
+.cursor/
+.devin/
+.aws/
+.gapcode/

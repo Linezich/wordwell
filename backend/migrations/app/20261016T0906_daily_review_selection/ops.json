@@ -1,0 +1,164 @@
+[
+  {
+    "id": "table.userDailyReviewSelection",
+    "label": "Create table \"userDailyReviewSelection\"",
+    "summary": "Creates table \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"userDailyReviewSelection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"userDailyReviewSelection\"",
+        "sql": "CREATE TABLE \"public\".\"userDailyReviewSelection\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"localDate\" date NOT NULL,\n  \"selectedWordIds\" json DEFAULT '\"[]\"'::json NOT NULL,\n  \"timeZone\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"userDailyReviewSelection\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.userDailyReviewSelection.userDailyReviewSelection_userId_localDate_key",
+    "label": "Add unique constraint on \"userDailyReviewSelection\" (userId, localDate)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "userDailyReviewSelection_userId_localDate_key",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userDailyReviewSelection_userId_localDate_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_localDate_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"userDailyReviewSelection_userId_localDate_key\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\" ADD CONSTRAINT \"userDailyReviewSelection_userId_localDate_key\" UNIQUE (\"userId\", \"localDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userDailyReviewSelection_userId_localDate_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_localDate_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.userDailyReviewSelection.userDailyReviewSelection_userId_idx_a489d58a",
+    "label": "Create index \"userDailyReviewSelection_userId_idx_a489d58a\" on \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "userDailyReviewSelection_userId_idx_a489d58a",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"userDailyReviewSelection_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"userDailyReviewSelection_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"userDailyReviewSelection_userId_idx_a489d58a\" ON \"public\".\"userDailyReviewSelection\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"userDailyReviewSelection_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.userDailyReviewSelection.userDailyReviewSelection_userId_fkey",
+    "label": "Add foreign key \"userDailyReviewSelection_userId_fkey\" on \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "userDailyReviewSelection_userId_fkey",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"userDailyReviewSelection_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_fkey",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"userDailyReviewSelection_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\"\nADD CONSTRAINT \"userDailyReviewSelection_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"userDailyReviewSelection_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_fkey",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ]
+  }
+]

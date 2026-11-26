@@ -1,0 +1,60 @@
+{
+  "name": "englishlearningapp",
+  "private": true,
+  "packageManager": "npm@10.9.0",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "test": "NODE_ENV=test vitest run",
+    "test:watch": "NODE_ENV=test vitest",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "composer:deploy": "prisma deploy module.ts",
+    "composer:dev": "prisma dev module.ts",
+    "contract:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:update": "prisma db update",
+    "db:verify": "prisma db verify",
+    "deploy": "npm run build && npm run composer:deploy",
+    "dev": "node --env-file=.env --import tsx --watch src/server.ts",
+    "dev:composer": "npm run build && npm run composer:dev",
+    "seed:sample-vocabulary": "tsx src/prisma/run-sample-vocabulary-seed.ts",
+    "migrate": "prisma db migrate",
+    "migration:plan": "prisma migration plan",
+    "migration:show": "prisma migration show",
+    "migration:status": "prisma migration status",
+    "start": "node dist/server.mjs",
+    "seed:lessons": "node --env-file=.env --import tsx src/prisma/run-sample-lessons-seed.ts"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
+    "@prisma/composer": "0.16.0",
+    "@prisma/composer-prisma-cloud": "0.16.0",
+    "@prisma/orm-postgres": "8.0.0-rc.8",
+    "alchemy": "2.0.0-beta.74",
+    "bcrypt": "^6.0.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "jsonwebtoken": "^9.0.3",
+    "pino": "^10.4.0",
+    "temporal-polyfill": "^1.0.4",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.9.5",
+    "@types/supertest": "^7.2.1",
+    "prisma": "8.0.0-rc.12",
+    "supertest": "^7.2.2",
+    "tsdown": "^0.22.14",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "effect": "4.0.0-rc.112"
+  }
+}

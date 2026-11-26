@@ -1,0 +1,209 @@
+[
+  {
+    "id": "dropConstraint.userDailyReviewSelection.userDailyReviewSelection_userId_localDate_key",
+    "label": "Drop constraint \"userDailyReviewSelection_userId_localDate_key\" on \"userDailyReviewSelection\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "userDailyReviewSelection_userId_localDate_key",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userDailyReviewSelection_userId_localDate_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_localDate_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"userDailyReviewSelection_userId_localDate_key\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\" DROP CONSTRAINT \"userDailyReviewSelection_userId_localDate_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userDailyReviewSelection_userId_localDate_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_localDate_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userDailyReviewSelection.dayKey",
+    "label": "Add column \"dayKey\" to \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "dayKey",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dayKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userDailyReviewSelection",
+          "dayKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dayKey\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\" ADD COLUMN \"dayKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dayKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userDailyReviewSelection",
+          "dayKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.userDailyReviewSelection.policyVersion",
+    "label": "Add column \"policyVersion\" to \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "policyVersion",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"policyVersion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userDailyReviewSelection",
+          "policyVersion"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"policyVersion\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\" ADD COLUMN \"policyVersion\" int4 DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"policyVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "userDailyReviewSelection",
+          "policyVersion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.userDailyReviewSelection.userDailyReviewSelection_userId_dayKey_key",
+    "label": "Add unique constraint on \"userDailyReviewSelection\" (userId, dayKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "userDailyReviewSelection_userId_dayKey_key",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"userDailyReviewSelection_userId_dayKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_dayKey_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"userDailyReviewSelection_userId_dayKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"userDailyReviewSelection\" ADD CONSTRAINT \"userDailyReviewSelection_userId_dayKey_key\" UNIQUE (\"userId\", \"dayKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"userDailyReviewSelection_userId_dayKey_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "userDailyReviewSelection_userId_dayKey_key",
+          "public",
+          "\"public\".\"userDailyReviewSelection\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.userDailyReviewSelection.userDailyReviewSelection_userId_localDate_idx_1868998a",
+    "label": "Create index \"userDailyReviewSelection_userId_localDate_idx_1868998a\" on \"userDailyReviewSelection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "userDailyReviewSelection_userId_localDate_idx_1868998a",
+        "table": "userDailyReviewSelection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"userDailyReviewSelection_userId_localDate_idx_1868998a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection_userId_localDate_idx_1868998a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"userDailyReviewSelection_userId_localDate_idx_1868998a\"",
+        "sql": "CREATE INDEX \"userDailyReviewSelection_userId_localDate_idx_1868998a\" ON \"public\".\"userDailyReviewSelection\" (\"userId\", \"localDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"userDailyReviewSelection_userId_localDate_idx_1868998a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"userDailyReviewSelection_userId_localDate_idx_1868998a\""
+        ]
+      }
+    ]
+  }
+]

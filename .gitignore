@@ -1,0 +1,31 @@
+# Dependencies and generated output
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/coverage/
+**/*.tsbuildinfo
+**/.vercel/
+
+# Local configuration and secrets
+.env*
+!.env.example
+**/.env*
+!**/.env.example
+*.pem
+
+# Local tooling and editor files
+**/.agents/
+**/.claude/
+**/.cursor/
+**/.devin/
+**/.aws/
+**/.gapcode/
+**/.taste-skill/
+**/.DS_Store
+**/*.log
+
+# Pronunciation assets are copied from the installed package before dev/build/start
+frontend/public/espeak-ng/
+frontend/public/espeak-ng-data/
+frontend/public/licenses/spellophone-GPL-3.0-or-later.txt

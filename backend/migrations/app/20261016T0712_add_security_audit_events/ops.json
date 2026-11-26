@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.securityAuditEvent",
+    "label": "Create table \"securityAuditEvent\"",
+    "summary": "Creates table \"securityAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "securityAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"securityAuditEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"securityAuditEvent\"",
+        "sql": "CREATE TABLE \"public\".\"securityAuditEvent\" (\n  \"action\" text NOT NULL,\n  \"actorUserId\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"outcome\" text NOT NULL,\n  \"requestId\" text,\n  \"targetId\" text NOT NULL,\n  \"targetRoleId\" text,\n  \"targetType\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"securityAuditEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.securityAuditEvent.securityAuditEvent_action_createdAt_idx_a6d20b4b",
+    "label": "Create index \"securityAuditEvent_action_createdAt_idx_a6d20b4b\" on \"securityAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "securityAuditEvent_action_createdAt_idx_a6d20b4b",
+        "table": "securityAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"securityAuditEvent_action_createdAt_idx_a6d20b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_action_createdAt_idx_a6d20b4b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"securityAuditEvent_action_createdAt_idx_a6d20b4b\"",
+        "sql": "CREATE INDEX \"securityAuditEvent_action_createdAt_idx_a6d20b4b\" ON \"public\".\"securityAuditEvent\" (\"action\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"securityAuditEvent_action_createdAt_idx_a6d20b4b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_action_createdAt_idx_a6d20b4b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.securityAuditEvent.securityAuditEvent_actorUserId_createdAt_idx_bdb71afa",
+    "label": "Create index \"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\" on \"securityAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "securityAuditEvent_actorUserId_createdAt_idx_bdb71afa",
+        "table": "securityAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\"",
+        "sql": "CREATE INDEX \"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\" ON \"public\".\"securityAuditEvent\" (\"actorUserId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_actorUserId_createdAt_idx_bdb71afa\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.securityAuditEvent.securityAuditEvent_createdAt_idx_9575dbd7",
+    "label": "Create index \"securityAuditEvent_createdAt_idx_9575dbd7\" on \"securityAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "securityAuditEvent_createdAt_idx_9575dbd7",
+        "table": "securityAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"securityAuditEvent_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"securityAuditEvent_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"securityAuditEvent_createdAt_idx_9575dbd7\" ON \"public\".\"securityAuditEvent\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"securityAuditEvent_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"securityAuditEvent_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  }
+]
